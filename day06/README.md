@@ -1,15 +1,28 @@
-# Day 6: Light and dark themes
+# Day 6: Web Excel upload and themes
 
-Day 6 adds light and dark appearances to the two-way ANOVA program. This
-change was prompted by feedback that the helpful instructions were difficult
-to read while using dark mode.
+Day 6 adds two improvements to the two-way ANOVA program:
+
+1. The web app can upload and analyze `.xlsx` workbooks, matching the desktop
+   app's Excel import feature.
+2. The desktop and web apps support light and dark themes. This was prompted
+   by feedback that the helpful instructions were difficult to read in dark
+   mode.
 
 The `day06` folder is a complete, runnable snapshot of the application. It
-includes the previous web and desktop features, including Excel import, so the
-theme update can be run and tested on its own. The earlier `day04` folder is
-left unchanged.
+contains both Day 6 improvements along with the existing manual analysis,
+desktop Excel import, and ANOVA calculation features. The earlier `day04`
+folder is left unchanged.
 
 ## What changed
+
+### Excel upload in the web app
+
+The web page now has an Excel upload form as well as manual measurement entry.
+Choose an `.xlsx` workbook and the web app reads its first worksheet, validates
+the group, treatment, and measurement columns, and displays the ANOVA results.
+It uses the same Excel-reading code as the desktop GUI, so both interfaces
+accept the same workbook layout. The sample workbook in `Mock anova data/` can
+be used to try the upload.
 
 ### Desktop window
 
