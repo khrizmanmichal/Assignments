@@ -20,6 +20,8 @@ class AnovaWebAppTests(unittest.TestCase):
         self.assertIn(b'name="groups"', response.data)
         self.assertIn(b'name="treatments"', response.data)
         self.assertIn(b"Run ANOVA", response.data)
+        self.assertIn(b'id="theme-toggle"', response.data)
+        self.assertIn(b"prefers-color-scheme: dark", response.data)
 
     def test_valid_measurements_show_anova_results(self):
         response = self.client.post(

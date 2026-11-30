@@ -14,6 +14,10 @@ class AnovaApp:
         self.root.title("Two-way ANOVA")
         self.root.geometry("900x900")
         self.root.minsize(720, 640)
+        self.style = ttk.Style(root)
+        if "clam" in self.style.theme_names():
+            self.style.theme_use("clam")
+        self.theme_name = "light"
         self.excel_path = tk.StringVar()
         self.measurement_fields: list[
             tuple[str, str, ttk.Entry]
@@ -24,11 +28,20 @@ class AnovaApp:
         container.columnconfigure(0, weight=1)
         container.rowconfigure(4, weight=1)
 
+        header = ttk.Frame(container)
+        header.grid(row=0, column=0, sticky="ew")
+        header.columnconfigure(0, weight=1)
         ttk.Label(
-            container,
+            header,
             text="Two-way ANOVA",
             font=("Segoe UI", 20, "bold"),
         ).grid(row=0, column=0, sticky="w")
+        self.theme_button = ttk.Button(
+            header,
+            text="Use dark theme",
+            command=self.toggle_theme,
+        )
+        self.theme_button.grid(row=0, column=1, sticky="e")
         ttk.Label(
             container,
             text=(
@@ -72,7 +85,7 @@ class AnovaApp:
                 "Each combination needs at least one measurement. "
                 "The first worksheet is analyzed."
             ),
-            foreground="#555555",
+            style="Hint.TLabel",
         ).grid(row=2, column=0, columnspan=3, sticky="w", pady=(6, 0))
 
         setup = ttk.LabelFrame(container, text="Or enter data manually", padding=12)
@@ -93,7 +106,7 @@ class AnovaApp:
         ttk.Label(
             setup,
             text="Separate names with commas, e.g. Control, Knockout",
-            foreground="#555555",
+            style="Hint.TLabel",
         ).grid(row=1, column=0, columnspan=5, sticky="w", pady=(8, 0))
 
         measurements = ttk.LabelFrame(
@@ -168,6 +181,102 @@ class AnovaApp:
             wraplength=820,
             justify="left",
         ).grid(row=0, column=0, sticky="w")
+
+        self._apply_theme()
+
+    def toggle_theme(self) -> None:
+        self.theme_name = "dark" if self.theme_name == "light" else "light"
+        self._apply_theme()
+
+    def _apply_theme(self) -> None:
+        if self.theme_name == "dark":
+            colors = {
+                "page": "#111827",
+                "panel": "#1f2937",
+                "text": "#f3f4f6",
+                "hint": "#cbd5e1",
+                "border": "#4b5563",
+                "accent": "#2563eb",
+                "accent_hover": "#1d4ed8",
+                "table_header": "#374151",
+                "selected_text": "#ffffff",
+            }
+            self.theme_button.configure(text="Use light theme")
+        else:
+            colors = {
+                "page": "#f3f6f8",
+                "panel": "#ffffff",
+                "text": "#17212b",
+                "hint": "#52616d",
+                "border": "#d5dde4",
+                "accent": "#145da0",
+                "accent_hover": "#0e477c",
+                "table_header": "#edf2f6",
+                "selected_text": "#ffffff",
+            }
+            self.theme_button.configure(text="Use dark theme")
+
+        self.root.configure(background=colors["page"])
+        self.style.configure(
+            "TFrame",
+            background=colors["page"],
+        )
+        self.style.configure(
+            "TLabelframe",
+            background=colors["page"],
+            foreground=colors["text"],
+        )
+        self.style.configure(
+            "TLabelframe.Label",
+            background=colors["page"],
+            foreground=colors["text"],
+        )
+        self.style.configure(
+            "TLabel",
+            background=colors["page"],
+            foreground=colors["text"],
+        )
+        self.style.configure("Hint.TLabel", foreground=colors["hint"])
+        self.style.configure(
+            "TButton",
+            background=colors["accent"],
+            foreground=colors["selected_text"],
+            padding=6,
+        )
+        self.style.map(
+            "TButton",
+            background=[
+                ("active", colors["accent_hover"]),
+                ("pressed", colors["accent_hover"]),
+            ],
+        )
+        self.style.configure(
+            "TEntry",
+            fieldbackground=colors["panel"],
+            foreground=colors["text"],
+        )
+        self.style.configure(
+            "Treeview",
+            background=colors["panel"],
+            fieldbackground=colors["panel"],
+            foreground=colors["text"],
+        )
+        self.style.configure(
+            "Treeview.Heading",
+            background=colors["table_header"],
+            foreground=colors["text"],
+        )
+        self.style.map(
+            "Treeview",
+            background=[("selected", colors["accent"])],
+            foreground=[("selected", colors["selected_text"])],
+        )
+        self.style.configure(
+            "TScrollbar",
+            background=colors["border"],
+            troughcolor=colors["page"],
+        )
+        self.canvas.configure(background=colors["page"])
 
     def choose_excel_file(self) -> None:
         path = filedialog.askopenfilename(

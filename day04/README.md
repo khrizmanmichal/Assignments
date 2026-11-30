@@ -38,6 +38,8 @@ names and treatment names, then enter one or more comma-separated measurements
 for every combination and press **Run ANOVA** to view the results. You can also
 upload an `.xlsx` workbook using the Excel upload form. Use the workbook layout
 described in [Import measurements from Excel](#import-measurements-from-excel).
+The page follows your system's light/dark preference by default; use **Dark
+mode** to switch themes, and your choice is remembered in the browser.
 Press **Ctrl+C** in the terminal to stop the server.
 
 ## Open the desktop window (Windows)
@@ -58,6 +60,8 @@ Press **Ctrl+C** in the terminal to stop the server.
    ```
 
 Next time, open a new VS Code terminal and run only step 4. If Python 3.12 isn't installed in the location above, ask for help setting up Python before running these commands.
+Use **Use dark theme** or **Use light theme** in the window header to switch
+between readable light and dark appearances.
 
 The original terminal interface is still available by replacing
 `two_way_anova_gui.py` in step 4 with `two_way_anova.py`.

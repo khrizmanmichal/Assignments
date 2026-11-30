@@ -8,19 +8,54 @@
     :root {
       color-scheme: light;
       font-family: "Segoe UI", Arial, sans-serif;
-      color: #17212b;
-      background: #f3f6f8;
+      --page: #f3f6f8;
+      --panel: #fff;
+      --text: #17212b;
+      --hint: #52616d;
+      --border: #d5dde4;
+      --input: #fff;
+      --table-header: #edf2f6;
+      --button: #145da0;
+      --button-hover: #0e477c;
+      --error-text: #8d1b13;
+      --error-border: #b42318;
+      --error-panel: #fff4f2;
     }
-    body { margin: 0; }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #111827;
+      --panel: #1f2937;
+      --text: #f3f4f6;
+      --hint: #cbd5e1;
+      --border: #4b5563;
+      --input: #111827;
+      --table-header: #374151;
+      --button: #2563eb;
+      --button-hover: #1d4ed8;
+      --error-text: #fecaca;
+      --error-border: #f87171;
+      --error-panel: #3b1e22;
+    }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--page);
+    }
     main { max-width: 900px; margin: 36px auto; padding: 0 20px; }
-    h1 { margin-bottom: 8px; }
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    h1 { margin: 0 0 8px; }
     p { line-height: 1.5; }
     .panel {
       margin: 18px 0;
       padding: 20px;
-      border: 1px solid #d5dde4;
+      border: 1px solid var(--border);
       border-radius: 8px;
-      background: #fff;
+      background: var(--panel);
     }
     .factors { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     label { display: block; font-weight: 600; }
@@ -29,11 +64,13 @@
       width: 100%;
       margin-top: 6px;
       padding: 10px;
-      border: 1px solid #9aa9b5;
+      border: 1px solid var(--border);
       border-radius: 4px;
       font: inherit;
+      color: var(--text);
+      background: var(--input);
     }
-    .hint { margin: 6px 0 0; color: #52616d; font-size: .92rem; }
+    .hint { margin: 6px 0 0; color: var(--hint); font-size: .92rem; }
     .measurement-row {
       display: grid;
       grid-template-columns: minmax(150px, 1fr) 2fr;
@@ -46,26 +83,38 @@
       padding: 11px 20px;
       border: 0;
       border-radius: 4px;
-      background: #145da0;
+      background: var(--button);
       color: white;
       font: inherit;
       font-weight: 600;
       cursor: pointer;
     }
-    button:hover { background: #0e477c; }
-    .error { border-color: #b42318; color: #8d1b13; background: #fff4f2; }
+    button:hover { background: var(--button-hover); }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid #60a5fa;
+      outline-offset: 2px;
+    }
+    .error {
+      border-color: var(--error-border);
+      color: var(--error-text);
+      background: var(--error-panel);
+    }
     table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 10px; border-bottom: 1px solid #d5dde4; text-align: left; }
-    th { background: #edf2f6; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--table-header); }
     @media (max-width: 600px) {
       main { margin-top: 20px; }
+      .page-header { align-items: flex-start; }
       .factors, .measurement-row { grid-template-columns: 1fr; gap: 4px; }
     }
   </style>
 </head>
 <body>
   <main>
-    <h1>Two-way ANOVA</h1>
+    <header class="page-header">
+      <h1>Two-way ANOVA</h1>
+      <button id="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
+    </header>
     <p>
       Enter independent measurements for each group-treatment combination.
       Separate replicate measurements with commas. The analysis reports the
@@ -164,6 +213,25 @@
     const treatmentsInput = document.getElementById("treatments");
     const fields = document.getElementById("measurement-fields");
     const previousMeasurements = {{ measurements | tojson }};
+    const themeToggle = document.getElementById("theme-toggle");
+    const savedTheme = localStorage.getItem("anova-theme");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+    function setTheme(theme, savePreference = false) {
+      document.documentElement.dataset.theme = theme;
+      themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
+      if (savePreference) {
+        localStorage.setItem("anova-theme", theme);
+      }
+    }
+
+    setTheme(savedTheme || (prefersDark ? "dark" : "light"));
+    themeToggle.addEventListener("click", () => {
+      const nextTheme = document.documentElement.dataset.theme === "dark"
+        ? "light"
+        : "dark";
+      setTheme(nextTheme, true);
+    });
 
     function makeMeasurementFields() {
       fields.replaceChildren();
