@@ -1,6 +1,7 @@
 import sys
 import unittest
 from pathlib import Path
+from io import BytesIO
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -62,6 +63,38 @@ class AnovaWebAppTests(unittest.TestCase):
         )
 
         self.assertIn(b"Group names must be unique", response.data)
+
+    def test_sample_excel_upload_shows_anova_results(self):
+        sample_path = (
+            Path(__file__).resolve().parents[1]
+            / "Mock anova data"
+            / "Sample data for day03 python.xlsx"
+        )
+        with sample_path.open("rb") as workbook:
+            response = self.client.post(
+                "/",
+                data={
+                    "excel_file": (
+                        BytesIO(workbook.read()),
+                        sample_path.name,
+                    )
+                },
+                content_type="multipart/form-data",
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"ANOVA results (Type II sums of squares)", response.data)
+        self.assertIn(b"Group x Treatment", response.data)
+        self.assertIn(b"Sample data for day03 python.xlsx", response.data)
+
+    def test_non_xlsx_upload_shows_validation_error(self):
+        response = self.client.post(
+            "/",
+            data={"excel_file": (BytesIO(b"not an Excel file"), "data.csv")},
+            content_type="multipart/form-data",
+        )
+
+        self.assertIn(b"Please upload an Excel workbook", response.data)
 
 
 if __name__ == "__main__":

@@ -35,8 +35,10 @@ py .\day04\app.py
 
 Open <http://127.0.0.1:5000> in your browser. Enter at least two unique group
 names and treatment names, then enter one or more comma-separated measurements
-for every combination. Press **Run ANOVA** to view the results. Press
-**Ctrl+C** in the terminal to stop the server.
+for every combination and press **Run ANOVA** to view the results. You can also
+upload an `.xlsx` workbook using the Excel upload form. Use the workbook layout
+described in [Import measurements from Excel](#import-measurements-from-excel).
+Press **Ctrl+C** in the terminal to stop the server.
 
 ## Open the desktop window (Windows)
 
@@ -88,8 +90,8 @@ also work. Leave unused measurement cells blank if some combinations have
 fewer replicates. Each row needs at least one measurement. Include at least
 two groups and two treatments, and one row for every group-treatment
 combination. Do not repeat a group-treatment combination on multiple rows.
-Extra columns are okay. The headers can be within the first 10 rows; the GUI
-reads only the first worksheet.
+Extra columns are okay. The headers can be within the first 10 rows; both the
+GUI and web app read only the first worksheet.
 
 In the GUI, click **Choose .xlsx file...**, select your workbook, then click
 **Analyze Excel file**. If you already installed the program, run the
@@ -154,15 +156,16 @@ This means all discovered tests passed.
 `test_app.py` uses a test client to send requests to the Flask application. It
 does not need a real browser.
 
-It checks four things:
+It checks five things:
 
-1. The home page opens successfully.
-2. The page contains the group and treatment fields and the "Run ANOVA" button.
-3. Valid measurements produce an ANOVA results table.
-4. Missing measurements, and repeated factor names, show helpful error messages.
+1. The home page opens and contains the factor fields and manual-analysis button.
+2. Valid measurements submitted through the manual form produce ANOVA results.
+3. The sample Excel workbook uploads and produces ANOVA results.
+4. A non-Excel file is rejected with a helpful message.
+5. Missing measurements and repeated factor names show helpful error messages.
 
-These tests check the web interface and form behavior. They do not calculate the
-expected ANOVA numbers by themselves.
+These tests check the web interface, manual form, and Excel upload behavior.
+They do not calculate the expected ANOVA numbers by themselves.
 
 ## Step 3: What `test_two_way_anova.py` checks
 

@@ -72,6 +72,21 @@
       group, treatment, and interaction effects.
     </p>
 
+    <section class="panel">
+      <h2>Upload an Excel workbook</h2>
+      <p class="hint">
+        Use the first worksheet with one row per group-treatment combination
+        and replicate measurements in columns named Measurement 1, Measurement 2,
+        etc. (Replicate 1, Replicate 2 also work).
+      </p>
+      <form method="post" enctype="multipart/form-data">
+        <label for="excel-file">Excel workbook (.xlsx)
+          <input id="excel-file" name="excel_file" type="file" accept=".xlsx" required>
+        </label>
+        <button type="submit">Analyze Excel file</button>
+      </form>
+    </section>
+
     {% if error %}
     <section class="panel error" role="alert">{{ error }}</section>
     {% endif %}
@@ -100,6 +115,9 @@
 
     {% if results %}
     <section class="panel" aria-live="polite">
+      {% if uploaded_filename %}
+      <p>Results for uploaded workbook: <strong>{{ uploaded_filename }}</strong></p>
+      {% endif %}
       <h2>ANOVA results (Type II sums of squares)</h2>
       <table>
         <thead>

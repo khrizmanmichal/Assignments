@@ -4,6 +4,7 @@ import math
 
 from flask import Flask, render_template, request
 
+from excel_import import load_excel_data
 from two_way_anova import analyze
 
 app = Flask(__name__)
@@ -27,6 +28,7 @@ def render_page(
     measurements: list[str],
     results: list[dict[str, str]] | None = None,
     error: str | None = None,
+    uploaded_filename: str | None = None,
 ) -> str:
     return render_template(
         "index.html",
@@ -35,13 +37,59 @@ def render_page(
         measurements=measurements,
         results=results,
         error=error,
+        uploaded_filename=uploaded_filename,
     )
+
+
+def format_results(data: list[dict[str, str | float]]) -> list[dict[str, str]]:
+    return [
+        {
+            "source": source,
+            "f_statistic": f"{f_statistic:.6g}",
+            "p_value": f"{p_value:.6g}",
+            "partial_eta_squared": f"{eta_squared:.6g}",
+        }
+        for source, f_statistic, p_value, eta_squared in analyze(data)
+    ]
 
 
 @app.route("/", methods=["GET", "POST"])
 def index():
     if request.method == "GET":
         return render_page(DEFAULT_GROUPS, DEFAULT_TREATMENTS, [])
+
+    if "excel_file" in request.files:
+        uploaded_file = request.files["excel_file"]
+        groups_value = ""
+        treatments_value = ""
+        results = None
+        error = None
+        uploaded_filename = None
+        try:
+            if not uploaded_file.filename:
+                raise ValueError("Choose an .xlsx file to upload.")
+            if not uploaded_file.filename.casefold().endswith(".xlsx"):
+                raise ValueError("Please upload an Excel workbook with an .xlsx extension.")
+            data = load_excel_data(uploaded_file.stream)
+            groups_value = ", ".join(
+                dict.fromkeys(str(row["Group"]) for row in data)
+            )
+            treatments_value = ", ".join(
+                dict.fromkeys(str(row["Treatment"]) for row in data)
+            )
+            results = format_results(data)
+            uploaded_filename = uploaded_file.filename
+        except ValueError as exception:
+            error = str(exception)
+
+        return render_page(
+            groups_value,
+            treatments_value,
+            [],
+            results=results,
+            error=error,
+            uploaded_filename=uploaded_filename,
+        )
 
     groups_value = request.form.get("groups", "")
     treatments_value = request.form.get("treatments", "")
@@ -99,16 +147,7 @@ def index():
                     }
                 )
 
-        effects = analyze(data)
-        results = [
-            {
-                "source": source,
-                "f_statistic": f"{f_statistic:.6g}",
-                "p_value": f"{p_value:.6g}",
-                "partial_eta_squared": f"{eta_squared:.6g}",
-            }
-            for source, f_statistic, p_value, eta_squared in effects
-        ]
+        results = format_results(data)
     except ValueError as exception:
         error = str(exception)
 
